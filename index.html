@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farey Numbers & The Circular Diagram</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #fcfcfc;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: "Georgia", "Times New Roman", serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            width: 100%;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        h1 { margin: 0; font-weight: normal; letter-spacing: 1px; }
+        h2 { border-bottom: 2px solid var(--accent-color); padding-bottom: 10px; margin-top: 30px; }
+
+        main {
+            max-width: 800px;
+            width: 90%;
+            padding: 20px;
+            background: white;
+            margin-top: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            border-radius: 8px;
+        }
+
+        .fraction {
+            display: inline-block;
+            vertical-align: middle;
+            text-align: center;
+            font-size: 0.9em;
+        }
+        .fraction > span { display: block; padding: 0 2px; }
+        .fraction span.numerator { border-bottom: 1px solid currentColor; }
+        .fraction span.denominator { }
+
+        .concept-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--accent-color);
+            padding: 15px;
+            margin: 20px 0;
+            font-style: italic;
+        }
+
+        #canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 40px auto;
+            text-align: center;
+        }
+
+        canvas {
+            border: 1px solid #ddd;
+            border-radius: 50%;
+            background-color: #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            cursor: crosshair;
+        }
+
+        #info-panel {
+            margin-top: 15px;
+            padding: 10px;
+            background: #eef2f5;
+            border-radius: 4px;
+            font-family: sans-serif;
+            min-height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .data-point {
+            text-align: center;
+        }
+        .data-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #666;
+            display: block;
+        }
+        .data-value {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--primary-color);
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 20px;
+            font-family: sans-serif;
+        }
+        
+        button {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover { background: #2980b9; }
+
+        .math-block {
+            text-align: center;
+            font-family: "Courier New", monospace;
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>The Farey Diagram</h1>
+    <p>Visualizing Rational Numbers & Pythagorean Triples</p>
+</header>
+
+<main>
+
+    <section>
+        <h2>1. The Mediant Rule</h2>
+        <p>
+            The construction of the Farey diagram relies on a simple arithmetic operation called the <strong>Mediant</strong>. 
+            Given two fractions (represented as vertices on a graph) <span class="fraction"><span class="numerator">a</span><span class="denominator">b</span></span> and <span class="fraction"><span class="numerator">c</span><span class="denominator">d</span></span>, the mediant is formed by adding the numerators and denominators separately:
+        </p>
+        
+        <div class="math-block">
+            Mediant = (a + c) / (b + d)
+        </div>
+
+        <p>
+            This rule guarantees that if we start with <span class="fraction"><span class="numerator">0</span><span class="denominator">1</span></span> and <span class="fraction"><span class="numerator">1</span><span class="denominator">0</span></span> (representing 0 and &infin;), every subsequent fraction generated will be in its simplest form and correctly ordered.
+        </p>
+    </section>
+
+    <section>
+        <h2>2. Mapping to the Circle</h2>
+        <p>
+            While Farey sequences are often drawn on a number line, they can be mapped to the unit circle. This reveals a beautiful connection to <strong>Pythagorean Triples</strong>.
+        </p>
+        <div class="concept-box">
+            <p><strong>Stereographic Mapping:</strong><br>
+            A rational number <em>p/q</em> corresponds to a point <em>(x, y)</em> on the unit circle via the formula:</p>
+            <div style="text-align: center; margin: 10px 0;">
+                x = <span class="fraction"><span class="numerator">2pq</span><span class="denominator">p<sup>2</sup> + q<sup>2</sup></span></span>
+                &nbsp;,&nbsp; 
+                y = <span class="fraction"><span class="numerator">p<sup>2</sup> - q<sup>2</sup></span><span class="denominator">p<sup>2</sup> + q<sup>2</sup></span></span>
+            </div>
+            <p>This point corresponds to the Pythagorean triple <em>(a, b, c)</em> where:<br>
+            <em>a = 2pq, b = p<sup>2</sup> - q<sup>2</sup>, c = p<sup>2</sup> + q<sup>2</sup></em></p>
+        </div>
+    </section>
+
+    <section>
+        <h2>3. Interactive Circular Diagram</h2>
+        <p>
+            Below is the circular Farey diagram. The vertices are rational numbers. The curved lines (geodesics) connect a fraction to its parents (the two fractions used to generate it via the Mediant rule).
+        </p>
+        <p><em>Hover over any intersection point to see the Fraction and its associated Pythagorean Triple.</em></p>
+
+        <div class="controls">
+            <label for="depthSlider">Recursion Depth: <span id="depthVal">5</span></label>
+            <input type="range" id="depthSlider" min="2" max="8" value="5" oninput="updateDepth(this.value)">
+        </div>
+
+        <div id="canvas-container">
+            <canvas id="fareyCanvas" width="600" height="600"></canvas>
+            <div id="info-panel">
+                <div class="data-point">
+                    <span class="data-label">Fraction (p/q)</span>
+                    <span id="display-frac" class="data-value">-</span>
+                </div>
+                <div class="data-point">
+                    <span class="data-label">Coordinate (x, y)</span>
+                    <span id="display-coord" class="data-value">-</span>
+                </div>
+                <div class="data-point">
+                    <span class="data-label">Triple (a, b, c)</span>
+                    <span id="display-triple" class="data-value">-</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<script>
+    const canvas = document.getElementById('fareyCanvas');
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width;
+    const height = canvas.height;
+    const centerX = width / 2;
+    const centerY = height / 2;
+    const radius = (width / 2) - 40; // Padding
+
+    // State
+    let maxDepth = 5;
+    let nodes = []; // Store nodes for hit detection: {x, y, p, q, r}
+
+    // UI Elements
+    const dispFrac = document.getElementById('display-frac');
+    const dispCoord = document.getElementById('display-coord');
+    const dispTriple = document.getElementById('display-triple');
+    const depthVal = document.getElementById('depthVal');
+
+    function updateDepth(val) {
+        maxDepth = parseInt(val);
+        depthVal.textContent = val;
+        draw();
+    }
+
+    // Mathematical Mapping
+    // Maps p/q to unit circle coordinates (ux, uy)
+    // Using formula from screenshot: x = 2pq/(p^2+q^2), y = (p^2-q^2)/(p^2+q^2)
+    // Note: This maps 0/1 -> (0, -1) (Bottom), 1/1 -> (1, 0) (Right), 1/0 -> (0, 1) (Top)
+    // For negative fractions, we mirror X.
+    function mapToCircle(p, q) {
+        const den = p*p + q*q;
+        if (den === 0) return {x: 0, y: 1}; // Case 1/0 treated as infinity -> Top
+
+        let uX = (2 * p * q) / den;
+        let uY = (p*p - q*q) / den;
+
+        // The formula assumes positive p,q maps to right semi-circle (0 to infinity).
+        // If we want negative numbers (left semi-circle), we treat the fraction sign.
+        // However, the standard p,q generation creates positive fractions.
+        // We will generate the right side, then mirror for the left side.
+        
+        return { x: uX, y: -uY }; // Flip Y to match canvas coordinates (Up is negative Y in canvas)
+    }
+
+    // Convert unit circle coords to canvas coords
+    function toCanvas(ux, uy) {
+        return {
+            x: centerX + ux * radius,
+            y: centerY + uy * radius // y is already flipped in mapToCircle logic if needed, but standard canvas Y grows down.
+            // Let's standard math: Y up is positive. Canvas: Y down is positive.
+            // mapToCircle returns Cartesian Y.
+            // Canvas Y = centerY - CartesianY * radius.
+        };
+    }
+
+    // Draw Arc between two points on the circle
+    // In Farey diagrams (Poincare model), edges are arcs orthogonal to the boundary circle.
+    function drawHyperbolicEdge(p1, q1, p2, q2) {
+        // Get Cartesian coordinates
+        const c1 = mapToCircle(Math.abs(p1), Math.abs(q1));
+        const c2 = mapToCircle(Math.abs(p2), Math.abs(q2));
+
+        // Adjust signs for quadrants
+        if (p1/q1 < 0) c1.x = -c1.x;
+        if (p2/q2 < 0) c2.x = -c2.x;
+
+        // Canvas coordinates
+        const pt1 = { x: centerX + c1.x * radius, y: centerY - c1.y * radius };
+        const pt2 = { x: centerX + c2.x * radius, y: centerY - c2.y * radius };
+
+        // If points are diametrically opposite (through center), draw line
+        const distSq = (c1.x - c2.x)**2 + (c1.y - c2.y)**2;
+        if (Math.abs(distSq - 4) < 0.001) {
+            ctx.beginPath();
+            ctx.moveTo(pt1.x, pt1.y);
+            ctx.lineTo(pt2.x, pt2.y);
+            ctx.stroke();
+            return;
+        }
+
+        // Calculate center of the orthogonal circle
+        // The center lies on the intersection of tangents to the unit circle at pt1 and pt2.
+        // Tangent at (x0, y0) has normal (x0, y0). Equation: x0*x + y0*y = 1.
+        
+        const det = c1.x * c2.y - c2.x * c1.y;
+        if (Math.abs(det) < 0.0001) {
+             // Parallel tangents? Should represent straight line case handled above.
+             return;
+        }
+
+        // Intersection of tangents (Ox, Oy) relative to unit circle center (0,0)
+        // x*c1.x + y*c1.y = 1
+        // x*c2.x + y*c2.y = 1
+        // Cramer's rule
+        const ox = (c2.y - c1.y) / det;
+        const oy = (c1.x - c2.x) / det;
+
+        // Convert Arc Center to Canvas
+        const arcCenterX = centerX + ox * radius;
+        const arcCenterY = centerY - oy * radius;
+
+        // Radius of the arc circle
+        // Distance from (ox, oy) to (c1.x, c1.y) * radius
+        const arcRadius = Math.sqrt((ox - c1.x)**2 + (oy - c1.y)**2) * radius;
+
+        // Calculate start and end angles
+        const startAngle = Math.atan2(pt1.y - arcCenterY, pt1.x - arcCenterX);
+        const endAngle = Math.atan2(pt2.y - arcCenterY, pt2.x - arcCenterX);
+
+        ctx.beginPath();
+        // Determine counter-clockwise or clockwise
+        // We want the short arc inside the unit disk
+        
+        // Simple logic: draw arc. Check if midpoint is inside unit circle.
+        // Actually, for orthogonal arcs in Poincare disk, we just draw the arc. 
+        // HTML5 canvas arc takes start/end.
+        
+        // To ensure we draw the segment *inside* the circle, we can use the `anticlockwise` param smartly
+        // But visual checking is easier: just draw shortest path.
+        
+        let anticlockwise = false;
+        let diff = endAngle - startAngle;
+        // Normalize to -PI to PI
+        while (diff <= -Math.PI) diff += 2*Math.PI;
+        while (diff > Math.PI) diff -= 2*Math.PI;
+
+        if (diff < 0) {
+            anticlockwise = true;
+        }
+
+        ctx.arc(arcCenterX, arcCenterY, arcRadius, startAngle, endAngle, anticlockwise);
+        ctx.stroke();
+    }
+
+    // Recursive Generation
+    function generateFarey(p1, q1, p2, q2, depth) {
+        if (depth === 0) return;
+
+        // Mediant
+        const pNew = p1 + p2;
+        const qNew = q1 + q2;
+
+        // Store Node
+        // Calculate coords
+        const c = mapToCircle(pNew, qNew);
+        // Canvas Y is inverted
+        const cx = centerX + c.x * radius;
+        const cy = centerY - c.y * radius;
+        
+        // Add to list (Right side)
+        nodes.push({ p: pNew, q: qNew, x: cx, y: cy });
+        // Add to list (Left side - Mirror)
+        nodes.push({ p: -pNew, q: qNew, x: centerX - c.x * radius, y: cy });
+
+        // Draw Arcs (Right side)
+        drawHyperbolicEdge(p1, q1, pNew, qNew);
+        drawHyperbolicEdge(pNew, qNew, p2, q2);
+        
+        // Draw Arcs (Left side - Mirror)
+        // Just negate p
+        drawHyperbolicEdge(-p1, q1, -pNew, qNew);
+        drawHyperbolicEdge(-pNew, qNew, -p2, q2);
+
+        // Recurse
+        generateFarey(p1, q1, pNew, qNew, depth - 1);
+        generateFarey(pNew, qNew, p2, q2, depth - 1);
+    }
+
+    function draw() {
+        // Clear
+        ctx.clearRect(0, 0, width, height);
+        nodes = [];
+
+        // Draw Unit Circle boundary
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+        ctx.strokeStyle = '#333';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.strokeStyle = '#3498db'; // Arc color
+        ctx.lineWidth = 1;
+
+        // Start Recursion
+        // Base Quadrants: 
+        // Q1: 0/1 to 1/0 (0 to Infinity)
+        // This covers the Right Semicircle.
+        
+        // Add Base Nodes
+        // 0/1 (Bottom)
+        let c = mapToCircle(0, 1);
+        nodes.push({ p: 0, q: 1, x: centerX + c.x * radius, y: centerY - c.y * radius });
+        
+        // 1/0 (Top)
+        c = mapToCircle(1, 0); 
+        // mapToCircle(1,0) gives (0, 1). Canvas y: centerY - radius.
+        nodes.push({ p: 1, q: 0, x: centerX + c.x * radius, y: centerY - c.y * radius });
+
+        // Draw the main diameter (0/1 to 1/0)
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY + radius); // 0/1
+        ctx.lineTo(centerX, centerY - radius); // 1/0
+        ctx.stroke();
+
+        // Recursively fill right side (positive)
+        // Inputs: (0,1) and (1,0)
+        generateFarey(0, 1, 1, 0, maxDepth);
+
+        // Draw Nodes
+        nodes.forEach(node => {
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, 3, 0, 2 * Math.PI);
+            ctx.fillStyle = 'white';
+            ctx.fill();
+            ctx.stroke();
+        });
+    }
+
+    // Interaction
+    canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+
+        let closest = null;
+        let minDesc = 100; // Hit radius squared (10px)
+
+        nodes.forEach(node => {
+            const dx = mx - node.x;
+            const dy = my - node.y;
+            const dist = dx*dx + dy*dy;
+            if (dist < minDesc) {
+                closest = node;
+                minDesc = dist;
+            }
+        });
+
+        if (closest) {
+            // Update UI
+            const p = Math.abs(closest.p);
+            const q = closest.q;
+            const sign = closest.p < 0 ? "-" : "";
+            
+            // Fraction
+            if (q === 0) dispFrac.innerHTML = "∞ (1/0)";
+            else dispFrac.innerHTML = `<span class="fraction"><span class="numerator">${sign}${p}</span><span class="denominator">${q}</span></span>`;
+
+            // Pythagorean Triple
+            // a = 2pq, b = p^2 - q^2, c = p^2 + q^2
+            // For display, we usually take a,b,c as integers.
+            // If q=0, undefined.
+            if (q !== 0) {
+                let a = 2 * p * q;
+                let b = p*p - q*q;
+                let c = p*p + q*q;
+                // Normalize signs for display (lengths are positive)
+                dispTriple.textContent = `(${Math.abs(a)}, ${Math.abs(b)}, ${c})`;
+
+                // Coordinate
+                let normX = (closest.x - centerX) / radius;
+                let normY = -(closest.y - centerY) / radius; // Invert back to Cartesian
+                dispCoord.textContent = `(${normX.toFixed(2)}, ${normY.toFixed(2)})`;
+            } else {
+                 dispTriple.textContent = "undefined";
+                 dispCoord.textContent = "(0, 1)";
+            }
+            
+            canvas.style.cursor = 'pointer';
+            
+            // Highlight node
+            draw(); // Redraw to clear previous
+            ctx.beginPath();
+            ctx.arc(closest.x, closest.y, 6, 0, 2*Math.PI);
+            ctx.fillStyle = '#e74c3c';
+            ctx.fill();
+
+        } else {
+            canvas.style.cursor = 'crosshair';
+        }
+    });
+
+    // Initial Draw
+    draw();
+
+</script>
+
+</body>
+</html>
